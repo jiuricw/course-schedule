@@ -1,0 +1,29 @@
+# Local credentials and timetable data
+tunnel_token.txt
+data/*.json
+mobile/android/local.properties
+mobile/android/keystore.jks
+
+# Generated exports and deployment binaries
+dist/
+课程表-离线版.html
+cloudflared.exe
+mobile/*.apk
+mobile/android/app/build/
+
+# Android SDK, Gradle cache, and downloaded toolchains
+mobile/_sdk/
+mobile/_tools/
+mobile/_gradle-home/
+mobile/_dl/
+mobile/android/.gradle/
+
+# Private handoff notes and local artifacts
+HANDOFF.md
+__pycache__/
+**/__pycache__/
+*.py[cod]
+mobile/ocr_lab/prof/
+mobile/ocr_lab/shot.png
+mobile/ocr_lab/ocr.json
+*.log

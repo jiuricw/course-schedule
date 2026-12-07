@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreFile = rootProject.file('keystore.jks')
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def courseTableToken = localProperties.getProperty('coursetable.token', '').trim()
+def keyPassword = localProperties.getProperty('coursetable.keyPassword', '')
+def storePassword = localProperties.getProperty('coursetable.storePassword', keyPassword)
+
+android {
+    namespace 'com.buct.coursetable'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.buct.coursetable"
+        minSdk 26
+        targetSdk 34
+        versionCode 21
+        versionName "2.10"
+        resValue "string", "app_url", "https://frp-bar.com:10922/?token=${courseTableToken}"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile keystoreFile
+                storePassword storePassword
+                keyAlias 'coursetable'
+                keyPassword keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+}
