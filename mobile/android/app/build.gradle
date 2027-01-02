@@ -8,9 +8,8 @@ def localPropertiesFile = rootProject.file('local.properties')
 if (localPropertiesFile.exists()) {
     localPropertiesFile.withInputStream { localProperties.load(it) }
 }
-def courseTableToken = localProperties.getProperty('coursetable.token', '').trim()
-def keyPassword = localProperties.getProperty('coursetable.keyPassword', '')
-def storePassword = localProperties.getProperty('coursetable.storePassword', keyPassword)
+def signingKeyPassword = localProperties.getProperty('coursetable.keyPassword', '')
+def signingStorePassword = localProperties.getProperty('coursetable.storePassword', signingKeyPassword)
 
 android {
     namespace 'com.buct.coursetable'
@@ -20,18 +19,23 @@ android {
         applicationId "com.buct.coursetable"
         minSdk 26
         targetSdk 34
-        versionCode 21
-        versionName "2.10"
-        resValue "string", "app_url", "https://frp-bar.com:10922/?token=${courseTableToken}"
+        versionCode 28
+        versionName "2.1.0-local"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
     }
 
     signingConfigs {
         release {
-            if (keystoreFile.exists()) {
+            if (keystoreFile.exists() && signingKeyPassword && signingStorePassword) {
                 storeFile keystoreFile
-                storePassword storePassword
+                storePassword signingStorePassword
                 keyAlias 'coursetable'
-                keyPassword keyPassword
+                keyPassword signingKeyPassword
             }
         }
     }
@@ -40,7 +44,7 @@ android {
         release {
             minifyEnabled false
             shrinkResources false
-            if (keystoreFile.exists()) {
+            if (keystoreFile.exists() && signingKeyPassword && signingStorePassword) {
                 signingConfig signingConfigs.release
             }
         }
@@ -54,11 +58,13 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    lint {
-        abortOnError false
-        checkReleaseBuilds false
-    }
 }
 
 dependencies {
+    implementation "androidx.room:room-runtime:2.6.1"
+    implementation "com.google.mlkit:text-recognition-chinese:16.0.1"
+    annotationProcessor "androidx.room:room-compiler:2.6.1"
+    testImplementation "junit:junit:4.13.2"
+    androidTestImplementation "androidx.test:runner:1.5.2"
+    androidTestImplementation "androidx.test.ext:junit:1.1.5"
 }

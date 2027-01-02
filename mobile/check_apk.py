@@ -1,153 +1,90 @@
-# -*- coding: utf-8 -*-
-"""检查打包后的 APK 里那份 extract.js 到底能不能解析出周次。
-
-做法：从 APK 里把 assets/extract.js 抠出来，在无头 Edge 里跑两种真实场景：
-  1) 列表视图（网页 DOM 路径）
-  2) 正方接口返回的 kbList（接口路径）
-
-用法：
-    python check_apk.py
-自动挑 mobile 目录下版本号最大的 课程表-v*.apk。
-"""
-import glob
+"""Check the actual APK, exercise its bundled parser in Edge, and reject legacy assets."""
+import argparse
+from pathlib import Path
 import json
-import os
-import re
-import subprocess
-import sys
 import tempfile
-import zipfile
+from zipfile import ZipFile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+import test_extract as fixtures
 
-
-def newest_apk():
-    files = glob.glob(os.path.join(HERE, "\u8bfe\u7a0b\u8868-v*.apk"))
-    if not files:
-        return None
-
-    def ver(p):
-        m = re.search(r"v(\d+)\.(\d+)", os.path.basename(p))
-        return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
-
-    return max(files, key=ver)
+MOBILE = Path(__file__).resolve().parent
+APP = MOBILE / "android/app"
+DEFAULT_APK = APP / "build/outputs/apk/debug/app-debug.apk"
 
 
-def read_extract(apk):
-    with zipfile.ZipFile(apk) as z:
-        names = [n for n in z.namelist() if n.endswith("extract.js")]
-        if not names:
-            return None
-        return z.read(names[0]).decode("utf-8")
-
-
-def run_page(page, work, name):
-    path = os.path.join(work, name + ".html")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(page)
-    profile = tempfile.mkdtemp(prefix="prof-", dir=work)
-    out = os.path.join(work, name + ".dump.html")
-    args = [EDGE, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
-            "--user-data-dir=" + profile, "--virtual-time-budget=20000", "--dump-dom",
-            "file:///" + path.replace("\\", "/")]
-    with open(out, "wb") as f:
-        subprocess.run(args, stdout=f, stderr=subprocess.DEVNULL, timeout=120)
-    with open(out, encoding="utf-8", errors="replace") as f:
-        dump = f.read()
-    m = re.search(r'<pre id="res">(.*?)</pre>', dump, re.S)
-    if not m:
-        return None
-    raw = m.group(1).strip()
-    for a, b in (("&quot;", '"'), ("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">")):
-        raw = raw.replace(a, b)
-    try:
-        return json.loads(raw)
-    except Exception:
-        return {"_raw": raw[:300]}
-
-
-HARNESS = """<!doctype html><html><head><meta charset="utf-8"></head><body>
-%s
-<pre id="res"></pre>
-<script>window.__CTResult={deliver:function(j){
-  document.getElementById('res').textContent=j;}};</script>
-<script>var SRC=__SRC__;</script>
-%s
-<script>try{eval(SRC);}catch(e){document.getElementById('res').textContent=
-  JSON.stringify({ok:false,reason:'harness',message:String(e)});}</script>
-</body></html>"""
-
-
-def case_dom(src, work):
-    info = ("\u5927\u5b66\u82f1\u8bed3\u2605 \u5468\u6570\uff1a"
-            "1-2\u5468,4-5\u5468,7-8\u5468,11-13\u5468(\u5355),"
-            "14-16\u5468(\u53cc),17\u5468 \u6821\u533a:\u5317\u533a "
-            "\u4e0a\u8bfe\u5730\u70b9\uff1a\u4e8c\u6559C-405 "
-            "\u6559\u5e08 \uff1a\u674e\u5c0f\u7532")
-    body = ("<table><tr><td>\u661f\u671f</td><td>\u8282\u6b21</td>"
-            "<td>\u8bfe\u8868\u4fe1\u606f</td></tr>"
-            "<tr><td>\u661f\u671f\u4e00</td><td>1-2</td><td>" + info + "</td></tr></table>")
-    page = HARNESS % (body, "")
-    return run_page(page.replace("__SRC__", json.dumps(src)), work, "dom")
-
-
-def case_api(src, work):
-    zcds = [
-        "1-2\u5468,4-5\u5468,7-8\u5468,11-13\u5468(\u5355),14-16\u5468(\u53cc),17\u5468",
-        "3\u5468,6\u5468,9\u5468,12\u5468,15\u5468",
-        "\u7b2c19\u5468",
-        "1-7\u5468,9-11\u5468(\u5355),12-17\u5468",
-    ]
-    kb = [{"kcmc": "\u5927\u5b66\u82f1\u8bed3", "xm": "\u674e\u5c0f\u7532",
-           "cdmc": "\u4e8c\u6559C-405", "xqj": "1", "jcs": "1-2", "zcd": z}
-          for z in zcds]
-    mock = ("<script>window.fetch=function(){return Promise.resolve({"
-            "text:function(){return Promise.resolve(%s);},status:200});};</script>"
-            % json.dumps(json.dumps({"kbList": kb}, ensure_ascii=False), ensure_ascii=False))
-    page = HARNESS % ("<div>2026-2027\u5b66\u5e74\u7b2c1\u5b66\u671f</div>", mock)
-    return run_page(page.replace("__SRC__", json.dumps(src)), work, "api")
-
-
-def report(title, res, expect_weeks):
-    print("\n=== %s ===" % title)
-    if res is None:
-        print("  页面没产出结果")
-        return False
-    print("  ok=%s  source=%s  课程数=%s"
-          % (res.get("ok"), res.get("source"), len(res.get("courses") or [])))
-    ok = True
-    for c in (res.get("courses") or []):
-        w = c.get("weeks") or []
-        mark = "" if w else "   <-- 空"
-        print("    %-10s weeks=%s%s" % (c.get("name"), w, mark))
-        if not w:
-            note = c.get("weekNote")
-            if note:
-                print("       weekNote:", note)
-            ok = False
-    if expect_weeks and not ok:
-        print("  !! 有课程周次为空")
-    return ok
-
-
-def main():
-    apk = newest_apk()
-    if not apk:
-        print("找不到 APK")
-        return 1
-    print("检查 APK:", os.path.basename(apk))
-    src = read_extract(apk)
-    if not src:
-        print("APK 里没有 extract.js")
-        return 1
-
-    work = tempfile.mkdtemp(prefix="apkcheck-")
-    a = report("列表视图（DOM）", case_dom(src, work), True)
-    b = report("正方接口（kbList）", case_api(src, work), True)
-    print("\n结论:", "两条路径周次都正常" if (a and b) else "有异常，见上面")
-    return 0 if (a and b) else 1
+def check(path):
+    with ZipFile(path) as apk:
+        names = apk.namelist()
+        assert "assets/dump_page.js" not in names
+        assert not any(x.endswith((".properties.local", ".jks", ".sqlite3", ".keystore")) for x in names)
+        assert "assets/example.json" in names
+        sample = json.loads(apk.read("assets/example.json"))
+        assert len(sample["courses"]) == 3
+        code = apk.read("assets/extract.js")
+        assert code == (APP / "src/main/assets/extract.js").read_bytes()
+        region = apk.read("assets/region.js")
+        assert region == (APP / "src/main/assets/region.js").read_bytes()
+        for network_api in (b"fetch(", b"XMLHttpRequest", b"sendBeacon", b"WebSocket"):
+            assert network_api not in region
+        for name in names:
+            if name.endswith((".dex", ".arsc", ".js", ".xml")):
+                data = apk.read(name)
+                for pattern in ("frp-bar.com", "coursetable.token", "/api/ocr", "CourseTableNative", "__CTResult"):
+                    assert pattern.encode() not in data and pattern.encode("utf-16-le") not in data, (name,pattern)
+        assert any(name.startswith("assets/mlkit-google-ocr-models/") and "chinese" in name.lower()
+                   for name in names), "Missing Chinese OCR resources"
+    java = "\n".join(p.read_text(encoding="utf-8") for p in (APP / "src/main/java").rglob("*.java"))
+    for pattern in ("addJavascriptInterface(", "@JavascriptInterface", ".proceed(", "X509TrustManager",
+                    "getCookie(", "HostnameVerifier", "HttpURLConnection", "Log.d(", "Log.i("):
+        assert pattern not in java, pattern
+    assert "handler::cancel" in java
+    with tempfile.TemporaryDirectory(prefix="ct-apk-") as directory:
+        for label, body, mock, source, count in [
+            ("grid",fixtures.A,None,"dom_grid",6),
+            ("list",fixtures.N,None,"dom_list",9),
+            ("portal",fixtures.FRAME,None,"dom_grid",6),
+            ("nested",fixtures.embedded(fixtures.ROWS),None,"dom_list",1),
+            ("cards",fixtures.CARDS,None,"dom_cards",1),
+            ("selected",fixtures.J_SELECTS + fixtures.E,"strict_terms","zhengfang_api",1),
+            ("phone",fixtures.PHONE_WRAP,"empty","dom_grid",2),
+            ("compat","<script>Array.from=undefined;</script>" + fixtures.PHONE_GRID,None,"dom_grid",2),
+            ("week_nodes",fixtures.WEEK_GRIDS["BT_separate_nodes"],None,"dom_grid",2),
+            ("week_folded",fixtures.WEEK_GRIDS["BY_folded"],None,"dom_grid",2),
+            ("week_partial",fixtures.week_grid(fixtures.MONDAY_TEXT,"待定"),"partial_weeks","zhengfang_api",2),
+            ("week_plain",fixtures.WEEK_GRIDS["CQ_plain_detail"],None,"dom_grid",2),
+            ("week_filter",fixtures.NUMBER_FILTER + fixtures.PHONE_GRID,None,"dom_grid",2),
+            ("week_index",fixtures.NUMBER_INDEX + fixtures.PHONE_GRID,None,"dom_grid",2),
+            ("week_wait",fixtures.delayed_week_grid(),"partial_weeks","zhengfang_api",2),
+            ("week_calendar",fixtures.WEEK_GRIDS["DP_calendar"],None,"dom_grid",2),
+            ("week_clock",fixtures.WEEK_GRIDS["DC_trailing_clock"],None,"dom_grid",2),
+            ("week_tooltip",fixtures.WEEK_GRIDS["DM_slot_tooltip"],None,"dom_grid",2),
+            ("week_format",fixtures.week_grid("待定","待定"),"formatted","zhengfang_api",2),
+            ("week_ranges",fixtures.week_grid("待定","待定"),"segments","zhengfang_api",2),
+        ]:
+            page = Path(directory) / (label + ".html")
+            page.write_text(fixtures.build_page(body, code.decode(), mock),encoding="utf-8")
+            result = fixtures.extract_result(fixtures.run_edge(str(page), directory))
+            assert result and result.get("ok") and result["source"] == source, label
+            assert len(result["courses"]) == count and result["courses"][0]["weeks"], label
+            if label in ("phone", "compat") or label.startswith("week_"):
+                assert result["term"] == fixtures.SECOND_TERM, label
+                monday, thursday = result["courses"]
+                assert not monday["review"] and not thursday["review"], label
+                assert monday["weekText"] and thursday["weekText"], label
+                if label in ("phone", "week_filter", "week_index", "week_wait"):
+                    assert monday["weekText"] == fixtures.MONDAY_TEXT, label
+                    assert thursday["weekText"] == fixtures.THURSDAY_TEXT, label
+                assert (monday["name"], monday["weekday"], monday["start"], monday["end"],
+                        monday["weeks"], monday["teacher"], monday["location"]) == (
+                        "示例英语4", 1, 1, 2, fixtures.PHONE_WEEKS, "林老师", "二教C-405"), label
+                assert (thursday["name"], thursday["weekday"], thursday["start"], thursday["end"],
+                        thursday["weeks"], thursday["teacher"], thursday["location"]) == (
+                        "示例系统原理", 4, 1, 3, fixtures.THURSDAY_WEEKS, "陈老师", "实验楼B-201"), label
+            print(label, source, count, "OK")
+    print(path.name, "OK")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("apk",type=Path,nargs="?",default=DEFAULT_APK)
+    check(parser.parse_args().apk)

@@ -1,123 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
-
-    <!-- 地址栏 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="6dp"
-        android:background="@color/brand">
-
-        <Button
-            android:id="@+id/backBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:minWidth="0dp"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
-            android:text="返回"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#33FFFFFF" />
-
-        <EditText
-            android:id="@+id/urlBar"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_weight="1"
-            android:layout_marginLeft="6dp"
-            android:layout_marginRight="6dp"
-            android:background="#FFFFFF"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
-            android:hint="输入教务系统网址"
-            android:imeOptions="actionGo"
-            android:inputType="textUri"
-            android:maxLines="1"
-            android:textSize="12sp"
-            android:textColor="#111827" />
-
-        <Button
-            android:id="@+id/goBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:minWidth="0dp"
-            android:paddingLeft="14dp"
-            android:paddingRight="14dp"
-            android:text="打开"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#33FFFFFF" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout android:id="@+id/schoolRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <Button android:id="@+id/backBtn" style="@style/BrowserAction" android:text="@string/go_back" />
+        <Spinner android:id="@+id/schoolSpinner" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:spinnerMode="dropdown"
+            android:contentDescription="@string/choose_school" />
+        <Button android:id="@+id/authBtn" style="@style/BrowserAction" android:text="@string/auth_domain" />
     </LinearLayout>
-
-    <WebView
-        android:id="@+id/loginWebView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <!-- 底部：状态 + 提取按钮 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="10dp"
-        android:background="#F5F6FA">
-
-        <TextView
-            android:id="@+id/loginStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="在下面登录你的教务系统，登录后点「提取课表」"
-            android:textSize="12sp"
-            android:textColor="#4B5563"
-            android:lineSpacingExtra="2dp" />
-
-        <Button
-            android:id="@+id/extractBtn"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginTop="8dp"
-            android:text="提取课表"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="@color/brand" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/ocrBtn"
-                android:layout_width="0dp"
-                android:layout_height="42dp"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="截图识别"
-                android:textSize="13sp"
-                android:textColor="#1F7A5A"
-                android:backgroundTint="#DDF2E8" />
-
-            <Button
-                android:id="@+id/dumpBtn"
-                android:layout_width="0dp"
-                android:layout_height="42dp"
-                android:layout_marginLeft="6dp"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="导出页面"
-                android:textSize="13sp"
-                android:textColor="#4F46E5"
-                android:backgroundTint="#E7E6FB" />
-        </LinearLayout>
+    <LinearLayout android:id="@+id/addressRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="14dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <EditText android:id="@+id/urlBar" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="46dp" android:hint="@string/official_url"
+            android:paddingHorizontal="12dp" android:paddingVertical="9dp" android:background="@null"
+            android:imeOptions="actionGo|flagNoExtractUi" android:inputType="textUri|textNoSuggestions"
+            android:importantForAutofill="no" android:saveEnabled="false" android:singleLine="true"
+            android:textSize="14sp" android:textColor="@color/ink" android:textColorHint="@color/muted" />
+        <Button android:id="@+id/goBtn" style="@style/BrowserAction" android:text="@string/go"
+            android:textStyle="bold" android:layout_marginStart="5dp" />
+    </LinearLayout>
+    <TextView android:id="@+id/origin" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp" android:paddingVertical="7dp" android:textSize="13sp"
+        android:textColor="@color/positive" android:text="@string/offline_origin" />
+    <View android:layout_width="match_parent" android:layout_height="0.5dp" android:background="@color/rule" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ScrollView android:id="@+id/instructions" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:fillViewport="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="25dp" android:gravity="center_vertical">
+                <ImageView android:layout_width="36dp" android:layout_height="36dp" android:id="@+id/schoolIcon"
+                    android:src="@drawable/ic_school" android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:textSize="22sp" android:textStyle="bold"
+                    android:textColor="@color/ink" android:text="@string/school_intro" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:lineSpacingExtra="4dp" android:textSize="16sp"
+                    android:textColor="@color/muted" android:text="@string/school_instructions" />
+            </LinearLayout>
+        </ScrollView>
+        <WebView android:id="@+id/loginWebView" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:saveEnabled="false" android:visibility="gone" />
+    </FrameLayout>
+    <View android:layout_width="match_parent" android:layout_height="0.5dp" android:background="@color/rule" />
+    <TextView android:id="@+id/loginStatus" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:paddingTop="8dp"
+        android:accessibilityLiveRegion="polite" android:text="@string/login_status"
+        android:textSize="13sp" android:textColor="@color/muted" />
+    <LinearLayout android:id="@+id/recognitionRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingHorizontal="14dp" android:paddingVertical="10dp">
+        <Button android:id="@+id/ocrBtn" style="@style/BrowserAction" android:layout_width="0dp"
+            android:layout_weight="2" android:text="@string/select_area" android:textColor="@color/ink" />
+        <Button android:id="@+id/extractBtn" style="@style/BrowserAction" android:layout_width="0dp"
+            android:layout_weight="3" android:layout_marginStart="10dp" android:text="@string/read_page"
+            android:textStyle="bold" android:textColor="@color/invert" />
     </LinearLayout>
 </LinearLayout>

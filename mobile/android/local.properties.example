@@ -1,5 +1,5 @@
-# Copy this file to local.properties and fill in local values.
+# Use the local SDK path created by Android Studio.
 sdk.dir=C:\\path\\to\\Android\\Sdk
-coursetable.token=YOUR_SERVER_ACCESS_TOKEN
-coursetable.keyPassword=YOUR_KEYSTORE_PASSWORD
-coursetable.storePassword=YOUR_KEYSTORE_PASSWORD
+# Optional release signing only. Do not commit local.properties or keystore.jks.
+# coursetable.keyPassword=
+# coursetable.storePassword=

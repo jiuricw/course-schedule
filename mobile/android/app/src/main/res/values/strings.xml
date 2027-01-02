@@ -1,6 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">课程表</string>
-    <string name="login_start_url">https://jwglxt.buct.edu.cn/jwglxt</string>
+    <string name="preview_count">导入预览 · %1$d 项</string>
+    <string name="weeks_16" translatable="false">1-16</string>
+    <string name="weeks_18" translatable="false">1-18</string>
     <string name="login_title">登录教务系统</string>
+    <string-array name="school_names">
+        <item>北京化工大学</item>
+        <item>杭州电子科技大学</item>
+        <item>浙江工业大学</item>
+        <item>浙江理工大学</item>
+        <item>北京科技大学</item>
+        <item>中国石油大学（北京）</item>
+        <item>中国石油大学（华东）</item>
+        <item>合肥工业大学</item>
+        <item>南京农业大学</item>
+        <item>温州医科大学</item>
+        <item>华东师范大学</item>
+        <item>东北大学</item>
+        <item>其他学校 · 自填地址</item>
+    </string-array>
+    <string-array name="school_urls">
+        <item>https://jwglxt.buct.edu.cn/jwglxt</item>
+        <item>https://i.hdu.edu.cn/</item>
+        <item>https://www.gdjw.zjut.edu.cn/jwglxt/xtgl/login_slogin.html?kickout=1</item>
+        <item>https://jwglxt.zstu.edu.cn/jwglxt/xtgl/login_slogin.html</item>
+        <item>https://jwgl.ustb.edu.cn/</item>
+        <item>https://bk.cup.edu.cn/student/login</item>
+        <item>https://i.upc.edu.cn/</item>
+        <item>https://jxglstu.hfut.edu.cn/eams5-student/login</item>
+        <item>https://my.njau.edu.cn/</item>
+        <item>https://jwxt.wmu.edu.cn/</item>
+        <item>https://idc.ecnu.edu.cn/</item>
+        <item>https://webvpn.neu.edu.cn/</item>
+        <item></item>
+    </string-array>
+    <string name="go_back">返回</string>
+    <string name="choose_school">选择学校</string>
+    <string name="auth_domain">认证域名</string>
+    <string name="official_url">学校官方 HTTPS 地址</string>
+    <string name="go">打开</string>
+    <string name="offline_origin">未连接 · 核对学校域名后再打开</string>
+    <string name="school_intro">从教务系统导入</string>
+    <string name="school_instructions">选择学校或输入官方教务网址，点「打开」核对域名。\n\n在学校网页上登录，进入个人课表，选好学年学期。\n\n等课表显示完整后，点「识别当前课表」。预览确认后才会保存到手机。</string>
+    <string name="login_status">仅在自己的个人课表页识别。离开后清除此浏览器的登录状态。</string>
+    <string name="select_area">框选识别</string>
+    <string name="read_page">识别当前课表</string>
+    <string name="school_origin" translatable="false">https://%1$s</string>
+    <string name="read_counts">（子页 %1$d，表格 %2$d，受限 %3$d）</string>
+    <string name="read_empty">教务接口返回空课表，未修改原课表。%1$s</string>
+    <string name="read_restricted">发现受限子页。请在学校菜单中单独打开个人课表，或导入学校允许导出的图片。%1$s</string>
+    <string name="read_image">页面可能以图片显示课表。请点「框选识别」，保留星期和节次。%1$s</string>
+    <string name="read_limit">课程超过 300 项，请只显示一个学期。</string>
+    <string name="read_unrecognized">未识别出课程，原课表已保留。请换成列表或周课表再试。%1$s</string>
+    <string name="read_error">网页识别中断，原课表已保留。请点教务页面的「列表」后再识别。%1$s</string>
 </resources>

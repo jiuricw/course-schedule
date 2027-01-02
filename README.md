@@ -1,5 +1,23 @@
 # 课程表
 
+## Android 2.1.0
+
+[下载正式版 APK](https://github.com/jiuricw/course-schedule/releases/download/v2.1.0/CourseSchedule-2.1.0-Release.apk) · [发布说明与校验值](https://github.com/jiuricw/course-schedule/releases/tag/v2.1.0) · [导入、升级和构建指南](mobile/README.md) · [更多界面](mobile/DESIGN.md)
+
+Android 8.0 及以上可用。学生在学校官方页面自行登录，打开个人课表后点「识别当前课表」，核对课程和周次再保存。课表保存在手机本地，断网也能查看、切周和编辑，无需运行电脑端服务。首次体验可以选择「导入课表」→「试用模拟课表」。
+
+| 一周课表 | 学期设置 | 添加课程 |
+| --- | --- | --- |
+| ![周课表](mobile/preview-2.1/week.png) | ![学期设置](mobile/preview-2.1/settings.png) | ![添加课程](mobile/preview-2.1/add.png) |
+
+从 2.0.4 正式版升级，请直接覆盖安装。卸载或清除数据会删除本机课表。上图为模拟课程。
+
+---
+
+## 电脑端与浏览器版
+
+下方说明适用于 Python 网页版。手机应用请参阅 [Android 使用指南](mobile/README.md)。
+
 一个本地运行的课程表小工具：**用你学校的正方教务系统账号自动导入课表**，
 手机浏览器打开就能看，可以加到桌面当 App 用。
 

@@ -95,7 +95,7 @@ def run_edge(page_text, workdir):
     profile = tempfile.mkdtemp(prefix="webprof-", dir=workdir)
     out = os.path.join(workdir, "dump.html")
     err = os.path.join(workdir, "dump.err")
-    args = [EDGE, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+    args = [EDGE, "--edge-skip-compat-layer-relaunch", "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
             "--user-data-dir=" + profile, "--virtual-time-budget=15000", "--dump-dom",
             "file:///" + path.replace("\\", "/")]
     with open(out, "wb") as f, open(err, "wb") as fe:

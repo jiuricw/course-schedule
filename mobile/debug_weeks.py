@@ -22,15 +22,15 @@ def main():
     with open(SRC, encoding="utf-8") as f:
         src = f.read()
 
-    # 把 IIFE 内部的函数暴露到 window 上（挂在最后一个 })(); 之前）
-    head, sep, tail = src.rpartition("})();")
+    # 在本地测试页中只执行规则定义，不触发任何网页提取。
+    head, sep, _ = src.partition("  (async function main()")
     if not sep:
         print("extract.js 结构不符，找不到结尾")
         return 1
     src2 = (head
             + "window.__pw=parseWeeks;window.__strict=parseWeeksStrict;"
               "window.__loose=parseWeeksLoose;\n"
-            + sep + tail)
+            + "})();")
 
     calls = "".join(
         "out.push({s:%s,strict:window.__strict(%s),loose:window.__loose(%s),all:window.__pw(%s)});\n"

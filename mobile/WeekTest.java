@@ -3,7 +3,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 独立验证 Java 侧的周次解析规则（与 LoginActivity.parseWeeksFromText 同一套正则）。
+ * 保留旧版 Java 周次规则作为基线。2.0 实际规则由 RulesTest 直接测试。
  * 用 JDK 单文件运行： java WeekTest.java
  */
 public class WeekTest {

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#101012</color>
+    <color name="grouped">#09090B</color>
+    <color name="panel">#1D1D20</color>
+    <color name="ink">#F4F4F6</color>
+    <color name="muted">#AEAEB6</color>
+    <color name="accent">#FF8B76</color>
+    <color name="positive">#76DDB2</color>
+    <color name="danger">#FF898C</color>
+    <color name="rule">#333336</color>
+    <color name="selected">#492720</color>
+    <color name="soft">#2C2C30</color>
+    <color name="swatch">#FF8B76</color>
+    <color name="invert">#18181B</color>
+
+    <!-- Indexed together, so a class keeps its identity through appearance changes. -->
+    <integer-array name="lesson_paper">
+        <item>0xff153D38</item>
+        <item>0xff1B324D</item>
+        <item>0xff482835</item>
+        <item>0xff42351F</item>
+        <item>0xff293D21</item>
+        <item>0xff322D4D</item>
+        <item>0xff493024</item>
+        <item>0xff1A3841</item>
+    </integer-array>
+    <integer-array name="lesson_ink">
+        <item>0xff87EFDA</item>
+        <item>0xff99CDFF</item>
+        <item>0xffFFB0C4</item>
+        <item>0xffFFCF79</item>
+        <item>0xffB0E795</item>
+        <item>0xffC7B8FF</item>
+        <item>0xffFFBA8D</item>
+        <item>0xff90E1F4</item>
+    </integer-array>
+    <integer-array name="lesson_edge">
+        <item>0xff48BDA8</item>
+        <item>0xff5A9DE9</item>
+        <item>0xffEA7C96</item>
+        <item>0xffE7AB47</item>
+        <item>0xff83BE6A</item>
+        <item>0xff9987E9</item>
+        <item>0xffEA855F</item>
+        <item>0xff65C0D6</item>
+    </integer-array>
+</resources>
